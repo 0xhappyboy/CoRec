@@ -163,13 +163,9 @@ const WaveformLane: React.FC<{
       // Paint the newly arrived columns.
       const color = activeColorRef.current;
       ctx.fillStyle = color;
-      // The newest sample in the ring buffer is at `writeIdx - 1`. We need
-      // the `columns * samplesPerColumn` samples ending at `writeIdx`.
       const neededSamples = columns * samplesPerColumn;
       for (let col = 0; col < columns; col++) {
         // The column's samples cover the range [startSample, endSample).
-        // `distanceFromRight` = pixels between this column and the rightmost
-        // new pixel.
         const distanceFromRight = columns - 1 - col;
         const sampleEnd = writeIdx - distanceFromRight * samplesPerColumn;
         const sampleStart = sampleEnd - samplesPerColumn;
@@ -337,12 +333,13 @@ export const AudioWaveformPreview: React.FC<AudioWaveformPreviewProps> = ({ isRe
     return () => observer.disconnect();
   }, []);
   return (
-    <div style={{ padding: "10px 10px 6px 10px", flexShrink: 0 }}>
+    <div style={{ padding: "10px 10px 6px 10px", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
       <div
         style={{
           position: "relative",
           width: "100%",
-          aspectRatio: "16 / 9",
+          flex: 1,
+          minHeight: 0,
           background: "var(--bg-primary)",
           borderRadius: 8,
           border: "1px solid var(--border-color)",
@@ -351,37 +348,9 @@ export const AudioWaveformPreview: React.FC<AudioWaveformPreviewProps> = ({ isRe
           flexDirection: "column",
         }}
       >
-        <WaveformLane
-          laneKey="mic"
-          title={isZh ? "麦克风" : "Microphone"}
-          icon={<Mic size={11} />}
-          buffer={micBuffer}
-          writeIndex={micWriteIndex}
-          count={micCount}
-          sampleRate={sampleRate}
-          live={micLive}
-          active={micActive}
-          mode={laneMode}
-          accent="#38bdf8"
-          accentDim="rgba(56,189,248,0.35)"
-          themeKey={themeKey}
-        />
+        <WaveformLane laneKey="mic" title={isZh ? "麦克风" : "Microphone"} icon={<Mic size={11} />} buffer={micBuffer} writeIndex={micWriteIndex} count={micCount} sampleRate={sampleRate} live={micLive} active={micActive} mode={laneMode} accent="#38bdf8" accentDim="rgba(56,189,248,0.35)" themeKey={themeKey} />
         <div style={{ height: 1, background: "var(--border-color)", margin: "0 6px", flexShrink: 0 }} />
-        <WaveformLane
-          laneKey="system"
-          title={isZh ? "系统声音" : "System Audio"}
-          icon={<Volume2 size={11} />}
-          buffer={systemBuffer}
-          writeIndex={systemWriteIndex}
-          count={systemCount}
-          sampleRate={sampleRate}
-          live={systemLive}
-          active={systemActive}
-          mode={laneMode}
-          accent="#a78bfa"
-          accentDim="rgba(167,139,250,0.35)"
-          themeKey={themeKey}
-        />
+        <WaveformLane laneKey="system" title={isZh ? "系统声音" : "System Audio"} icon={<Volume2 size={11} />} buffer={systemBuffer} writeIndex={systemWriteIndex} count={systemCount} sampleRate={sampleRate} live={systemLive} active={systemActive} mode={laneMode} accent="#a78bfa" accentDim="rgba(167,139,250,0.35)" themeKey={themeKey} />
         {isRecording && (
           <div
             style={{

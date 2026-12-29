@@ -17,12 +17,13 @@ interface PreviewPanelProps {
 }
 export const PreviewPanel: React.FC<PreviewPanelProps> = ({ previewStream, source, mainRawFetcher, previewVideoRef, previewCanvasRef, isRequestingStream, isRecording, isPaused, effectiveRegion, mouseFollowSize, isZh }) => {
   return (
-    <div style={{ padding: "10px 10px 6px 10px", flexShrink: 0 }}>
+    <div style={{ padding: "10px 10px 6px 10px", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
       <div
         style={{
           position: "relative",
           width: "100%",
-          aspectRatio: "16 / 9",
+          flex: 1,
+          minHeight: 0,
           background: "#0a0a0a",
           borderRadius: "8px",
           border: "1px solid var(--border-color)",
