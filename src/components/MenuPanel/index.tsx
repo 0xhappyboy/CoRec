@@ -1,6 +1,5 @@
 import React, { useRef, useState } from "react";
 import SettingsPanel, { SettingsSubView } from "./SettingsPanel";
-import StorageConfig from "./SystemConfig/StorageConfig";
 import { CollapseAllIcon2, ExpandAllIcon2 } from "../../icons";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 export type MenuPanelView = "terminal" | "history" | "favorites" | "skills" | "knowledge" | "skillMarket" | "taskQueue" | "executionHistory" | "drivers" | "settings" | "workspace" | "workspaceConfig" | "logs" | "storage" | "engine_group" | "codeEditor";
@@ -114,8 +113,6 @@ const MenuPanel: React.FC<MenuPanelProps> = ({ currentView, settingsSubView, eng
       return <SettingsPanel subView={settingsSubView || "llmModel"} t={t} onSave={onSaveConfig} theme={theme} language={language} onThemeChange={onThemeChange} onLanguageChange={onLanguageChange} isInitializing={isInitializing} />;
     }
     switch (currentView) {
-      case "storage":
-        return <StorageConfig t={t} onSave={onSaveConfig} />;
       default:
         return null;
     }
