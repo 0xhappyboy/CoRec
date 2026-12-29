@@ -1,0 +1,87 @@
+{
+  "name": "CoRec",
+  "version": "0.5.0",
+  "private": true,
+  "dependencies": {
+    "@fontsource/dancing-script": "^5.2.8",
+    "@fontsource/great-vibes": "^5.2.8",
+    "@fontsource/pacifico": "^5.2.7",
+    "@iconify/react": "^6.0.2",
+    "@monaco-editor/react": "^4.7.0",
+    "@msgpack/msgpack": "^3.1.3",
+    "@tauri-apps/api": "^2.11.0",
+    "@tauri-apps/plugin-autostart": "^2.5.1",
+    "@tauri-apps/plugin-dialog": "^2.7.1",
+    "@tauri-apps/plugin-fs": "^2.5.1",
+    "@tauri-apps/plugin-shell": "^2.3.5",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^13.2.1",
+    "@types/jest": "^27.0.1",
+    "@types/node": "^16.7.13",
+    "@types/react": "^19.0.0",
+    "@types/react-calendar-heatmap": "^1.9.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.185.0",
+    "gifshot": "^0.4.5",
+    "html-to-image": "^1.11.13",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.22.0",
+    "mermaid": "^11.17.2",
+    "monaco-editor": "^0.55.1",
+    "p5": "^2.3.0",
+    "p5.sound": "^0.3.0",
+    "papaparse": "^5.5.4",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "react-scripts": "5.0.1",
+    "react-virtuoso": "^4.18.12",
+    "recharts": "^3.8.1",
+    "rehype-raw": "^7.0.0",
+    "remark-gfm": "^4.0.1",
+    "slate": "^0.147.8",
+    "slate-dom": "^0.147.3",
+    "slate-history": "^0.144.0",
+    "slate-react": "^0.147.9",
+    "three": "^0.185.0",
+    "typescript": "^5.2.0",
+    "uuid": "^14.0.3",
+    "wavesurfer.js": "^7.12.8",
+    "web-vitals": "^2.1.0"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "dev": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.11.2",
+    "@types/p5": "^1.7.7",
+    "@types/papaparse": "^5.5.2",
+    "@types/qrcode": "^1.5.6"
+  }
+}

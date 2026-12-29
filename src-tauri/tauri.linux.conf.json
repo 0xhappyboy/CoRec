@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "externalBin": [],
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/lib/hippox/bin/ffmpeg": "bin/ffmpeg/ffmpeg-x86_64-unknown-linux-gnu",
+          "/usr/lib/hippox/bin/ffprobe": "bin/ffprobe/ffprobe-x86_64-unknown-linux-gnu"
+        }
+      }
+    }
+  }
+}

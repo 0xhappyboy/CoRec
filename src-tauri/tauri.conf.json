@@ -1,0 +1,467 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CoRec",
+  "version": "0.5.0",
+  "identifier": "com.CoRec",
+  "build": {
+    "frontendDist": "../build",
+    "devUrl": "http://localhost:3000",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "title": "CoRec",
+        "label": "main",
+        "width": 820,
+        "height": 580,
+        "minWidth": 820,
+        "minHeight": 580,
+        "maxWidth": 820,
+        "maxHeight": 580,
+        "decorations": false,
+        "transparent": false,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "visible": true,
+        "dragDropEnabled": true
+      },
+      {
+        "title": "",
+        "label": "about-window",
+        "width": 480,
+        "height": 360,
+        "minWidth": 400,
+        "minHeight": 300,
+        "decorations": false,
+        "transparent": false,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "visible": false,
+        "dragDropEnabled": true
+      },
+      {
+        "title": "",
+        "label": "material-preview-window",
+        "width": 560,
+        "height": 520,
+        "minWidth": 400,
+        "minHeight": 350,
+        "decorations": false,
+        "transparent": false,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "visible": false,
+        "dragDropEnabled": true
+      },
+      {
+        "title": "",
+        "label": "update-window",
+        "width": 630,
+        "height": 700,
+        "minWidth": 500,
+        "minHeight": 300,
+        "decorations": false,
+        "transparent": false,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "visible": false,
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["**/*"]
+      },
+      "capabilities": [
+        {
+          "identifier": "main-window",
+          "description": "Main Window",
+          "windows": ["main", "main-window-*"],
+          "permissions": [
+            "core:default",
+            "core:window:allow-start-dragging",
+            "core:event:allow-listen",
+            "core:event:allow-emit",
+            "core:event:allow-emit-to",
+            "core:window:allow-close",
+            "core:window:allow-show",
+            "core:window:allow-hide",
+            "core:window:allow-set-position",
+            "core:window:allow-set-focus",
+            "shell:allow-open",
+            "autostart:allow-enable",
+            "autostart:allow-disable",
+            "autostart:allow-is-enabled",
+            "dialog:allow-open",
+            {
+              "identifier": "fs:allow-read-dir",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-read-file",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-stat",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-exists",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-write-file",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-read-text-file",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-write-text-file",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-app-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-app-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-appcache-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-appcache-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-appconfig-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-appconfig-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-appdata-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-appdata-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-applocaldata-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-applocaldata-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-applog-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-applog-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-audio-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-audio-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-cache-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-cache-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-config-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-config-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-data-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-data-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-desktop-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-desktop-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-document-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-document-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-download-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-download-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-exe-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-exe-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-font-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-font-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-home-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-home-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-localdata-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-localdata-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-log-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-log-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-picture-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-picture-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-public-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-public-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-resource-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-resource-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-runtime-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-runtime-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-temp-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-temp-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-template-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-template-write-recursive",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-video-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-video-write-recursive",
+              "allow": [{ "path": "**" }]
+            }
+          ]
+        },
+        {
+          "identifier": "tray-window",
+          "description": "Tray Window",
+          "windows": ["tray-window"],
+          "permissions": [
+            "core:default",
+            "core:window:allow-start-dragging",
+            "core:event:allow-listen",
+            "core:event:allow-emit",
+            "core:event:allow-emit-to",
+            "core:window:allow-close",
+            "core:window:allow-show",
+            "core:window:allow-hide",
+            "core:window:allow-set-position",
+            "core:window:allow-set-focus",
+            "shell:allow-open",
+            {
+              "identifier": "fs:allow-read-dir",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-read-file",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-stat",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-exists",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-write-file",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-read-text-file",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-write-text-file",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-app-write",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-app-write-recursive",
+              "allow": [{ "path": "**" }]
+            }
+          ]
+        },
+        {
+          "identifier": "submenu-window",
+          "description": "Submenu Window",
+          "windows": ["tray-submenu-window"],
+          "permissions": ["core:default", "core:window:allow-start-dragging", "core:event:allow-listen", "core:event:allow-emit", "core:event:allow-emit-to", "core:window:allow-close", "core:window:allow-show", "core:window:allow-hide", "core:window:allow-set-position", "core:window:allow-set-focus", "shell:allow-open"]
+        },
+        {
+          "identifier": "material-preview-window",
+          "description": "Material Preview Window",
+          "windows": ["material-preview-window"],
+          "permissions": [
+            "core:default",
+            "core:window:allow-start-dragging",
+            "core:event:allow-listen",
+            "core:event:allow-emit",
+            "core:event:allow-emit-to",
+            "core:window:allow-close",
+            "core:window:allow-show",
+            "core:window:allow-hide",
+            "core:window:allow-set-position",
+            "core:window:allow-set-focus",
+            "shell:allow-open",
+            {
+              "identifier": "fs:allow-read-file",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-stat",
+              "allow": [{ "path": "**" }]
+            },
+            {
+              "identifier": "fs:allow-exists",
+              "allow": [{ "path": "**" }]
+            }
+          ]
+        },
+        {
+          "identifier": "about-window",
+          "description": "About Window",
+          "windows": ["about-window"],
+          "permissions": ["core:default", "core:window:allow-start-dragging", "core:event:allow-listen", "core:event:allow-emit", "core:event:allow-emit-to", "core:window:allow-close", "core:window:allow-show", "core:window:allow-hide", "core:window:allow-set-position", "core:window:allow-set-focus", "shell:allow-open"]
+        },
+        {
+          "identifier": "region-select-window",
+          "description": "Region Selection Window",
+          "windows": ["region-select-window"],
+          "permissions": ["core:default", "core:window:allow-start-dragging", "core:window:allow-start-resize-dragging", "core:window:allow-inner-size", "core:window:allow-outer-position", "core:window:allow-scale-factor", "core:window:allow-set-always-on-top", "core:event:allow-listen", "core:event:allow-emit", "core:event:allow-emit-to", "core:window:allow-close", "core:window:allow-show", "core:window:allow-hide", "core:window:allow-set-position", "core:window:allow-set-focus", "core:window:allow-set-ignore-cursor-events"]
+        },
+        {
+          "identifier": "update-window",
+          "description": "Update Window",
+          "windows": ["update-window"],
+          "permissions": ["core:default", "core:window:allow-start-dragging", "core:event:allow-listen", "core:event:allow-emit", "core:event:allow-emit-to", "core:window:allow-close", "core:window:allow-show", "core:window:allow-hide", "core:window:allow-set-position", "core:window:allow-set-focus", "shell:allow-open", "dialog:allow-open"]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "externalBin": ["bin/ffmpeg/ffmpeg", "bin/ffprobe/ffprobe"],
+    "macOS": {
+      "signingIdentity": "-",
+      "entitlements": "entitlements.plist",
+      "infoPlist": "Info.plist"
+    },
+    "windows": {
+      "nsis": {
+        "headerImage": "nsis/images/header.bmp",
+        "sidebarImage": "nsis/images/welcome.bmp"
+      },
+      "wix": {
+        "bannerPath": "msi/images/bannerPath.bmp",
+        "dialogImagePath": "msi/images/dialogImagePath.bmp"
+      }
+    }
+  }
+}

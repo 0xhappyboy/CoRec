@@ -1,0 +1,94 @@
+[package]
+name = "CoRec"
+version = "0.5.0"
+description = "A native LLM operating system."
+authors = ["happyboy"]
+license = "AGPL-3.0"
+repository = "https://github.com/0xhappyboy/CoRec"
+edition = "2021"
+rust-version = "1.97.1"
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.4.1", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.8.5", features = [
+    "protocol-asset",
+    "tray-icon",
+    "macos-private-api",
+] }
+tauri-plugin-log = "2.7.0"
+ffmpegx = "0.2.88"
+dirs = "6.0.0"
+tokio = "1.52.3"
+uuid = "1.20.0"
+chrono = "0.4.44"
+once_cell = "1.21.4"
+async-trait = "0.1.89"
+fs_extra = "1.3.0"
+rfd = { version = "0.17.2", default-features = false, features = ["gtk3"] }
+walkdir = "2.5.0"
+nix = "0.31.3"
+sysinfo = "0.36.1"
+tauri-plugin-shell = "2"
+futures = "0.3.32"
+tauri-plugin-autostart = "2.5.1"
+winapi = "0.3.9"
+base64 = "0.22.1"
+scraper = "0.27.0"
+reqwest = { version = "0.13.3", default-features = false, features = [
+    "json",
+    "rustls",
+    "stream",
+] }
+cron = "0.16.0"
+tauri-plugin-fs = "2.5.1"
+tauri-plugin-dialog = "2.7.1"
+regex = "1.12.4"
+rayon = "1.10.0"
+rand = "0.9.4"
+encoding_rs = "0.8.35"
+rodio = "0.21.1"
+lazy_static = "1.5.0"
+image = "0.25.6"
+num_cpus = "1.17.0"
+pollster = "1.0.1"
+dashmap = "6.2.1"
+simple_logger = "5.2.0"
+webbrowser = "1.2.4"
+open = "5.4.4"
+xcap = "=0.9.8"
+nokhwa = { version = "0.10.11", features = [
+    "input-avfoundation",
+    "input-msmf",
+] }
+rmp-serde = "1.3.1"
+url = "2.5.8"
+futures-util = "0.3.34"
+sys-locale = "0.3.2"
+[target.'cfg(target_os = "windows")'.dependencies]
+winreg = "0.55"
+windows-capture = "2.0.1"
+windows = { version = "0.62.2", features = [
+    "Win32_System_Performance",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_Media_KernelStreaming",
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+] }
+[target.'cfg(target_os = "macos")'.dependencies]
+objc = "0.2"
+objc2 = "0.6.4"

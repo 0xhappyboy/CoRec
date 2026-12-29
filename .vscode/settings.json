@@ -1,0 +1,9 @@
+{
+  // "rust-analyzer.cargo.target": "aarch64-apple-darwin"
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
+}
