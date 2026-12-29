@@ -1,5 +1,4 @@
 import React from "react";
-import StorageConfig from "./SystemConfig/StorageConfig";
 import UniversalSettings from "./SystemConfig/UniversalSettings";
 export type SettingsSubView = "llmModel" | "drivers" | "universal" | "workspaceConfig" | "storage";
 interface SettingsPanelProps {
@@ -16,8 +15,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ subView, t, onSave, theme
   switch (subView) {
     case "universal":
       return <UniversalSettings t={t} theme={theme || "dark"} language={language || "en"} onThemeChange={onThemeChange || (() => {})} onLanguageChange={onLanguageChange || (() => {})} />;
-    case "storage":
-      return <StorageConfig t={t} onSave={onSave} />;
   }
 };
 export default SettingsPanel;

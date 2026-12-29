@@ -4,7 +4,7 @@ import { disable, enable } from "@tauri-apps/plugin-autostart";
 import { systemUpdateCommands, VersionInfo } from "../../../command/SystemUpdate";
 import { windowsCommands } from "../../../command/windows";
 import { showToast, ToastType } from "../../../components/Toast";
-import { PanelLeftClose, PanelRightClose, PanelLeft, PanelRight, Loader2, RefreshCw, CheckCircle, ChevronDown } from "lucide-react";
+import { Loader2, RefreshCw, CheckCircle, ChevronDown } from "lucide-react";
 import { emit } from "@tauri-apps/api/event";
 interface UniversalSettingsProps {
   t: (key: string, params?: any) => string;
@@ -13,129 +13,6 @@ interface UniversalSettingsProps {
   onThemeChange?: (theme: "light" | "dark") => void;
   onLanguageChange: (language: "zh" | "en") => void;
 }
-const emitLayoutChangeEvent = (pageType: string, mode: string) => {
-  window.dispatchEvent(
-    new CustomEvent("layout-swap-mode-changed", {
-      detail: { pageType, mode },
-    }),
-  );
-};
-interface LayoutSwitchProps {
-  value: "terminal-left" | "chat-left";
-  onChange: (mode: "terminal-left" | "chat-left") => void;
-  label: string;
-  description?: string;
-  pageType: "general" | "chart" | "map" | "codeeditor" | "videoeditor" | "sandbox3d";
-  t: (key: string, params?: any) => string;
-}
-const LayoutSwitch: React.FC<LayoutSwitchProps> = ({ value, onChange, label, description, pageType, t }) => {
-  const getTerminalLabel = () => {
-    switch (pageType) {
-      case "chart":
-        return t("settings.chartTerminal");
-      case "map":
-        return t("settings.mapTerminal");
-      case "codeeditor":
-        return t("settings.codeEditorTerminal");
-      case "videoeditor":
-        return t("settings.videoEditorTerminal");
-      case "sandbox3d":
-        return t("settings.sandbox3dTerminal");
-      case "general":
-      default:
-        return t("settings.terminal");
-    }
-  };
-  const terminalLabel = getTerminalLabel();
-  const layoutSwitchGroupStyle: React.CSSProperties = {
-    display: "flex",
-    alignItems: "center",
-    gap: "2px",
-    background: "var(--bg-tertiary)",
-    borderRadius: "6px",
-    padding: "2px",
-    flex: "1 1 auto",
-    minWidth: 0,
-    overflow: "hidden",
-  };
-  const layoutSwitchBtnStyle = (isActive: boolean): React.CSSProperties => ({
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    flex: "1 1 auto",
-    minWidth: 0,
-    height: "28px",
-    padding: "0 10px",
-    background: isActive ? "var(--accent-color, #00aaff)" : "transparent",
-    border: "none",
-    borderRadius: "4px",
-    cursor: "pointer",
-    fontSize: "11px",
-    fontWeight: 450,
-    color: isActive ? "white" : "var(--text-secondary)",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    position: "relative",
-    zIndex: 1,
-    pointerEvents: "auto",
-  });
-  const btnTextStyle: React.CSSProperties = {
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    flexShrink: 1,
-    minWidth: 0,
-  };
-  const handleChange = (mode: "terminal-left" | "chat-left") => {
-    onChange(mode);
-    emitLayoutChangeEvent(pageType, mode);
-  };
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        marginBottom: "16px",
-        gap: "6px",
-      }}
-    >
-      <div
-        style={{
-          fontSize: "13px",
-          color: "var(--text-primary)",
-          userSelect: "none",
-        }}
-      >
-        {label}
-        {description && (
-          <span
-            style={{
-              fontSize: "10px",
-              color: "var(--text-tertiary)",
-              marginLeft: "4px",
-              display: "block",
-              fontWeight: 400,
-            }}
-          >
-            {description}
-          </span>
-        )}
-      </div>
-      <div style={layoutSwitchGroupStyle}>
-        <button type="button" style={layoutSwitchBtnStyle(value === "terminal-left")} onClick={() => handleChange("terminal-left")} title={t("settings.terminalLeftTitle", { terminal: terminalLabel })}>
-          <PanelLeftClose size={14} />
-          <span style={btnTextStyle}>{t("settings.terminalLeftLabel", { terminal: terminalLabel })}</span>
-        </button>
-        <button type="button" style={layoutSwitchBtnStyle(value === "chat-left")} onClick={() => handleChange("chat-left")} title={t("settings.chatLeftTitle", { terminal: terminalLabel })}>
-          <PanelRightClose size={14} />
-          <span style={btnTextStyle}>{t("settings.chatLeftLabel", { terminal: terminalLabel })}</span>
-        </button>
-      </div>
-    </div>
-  );
-};
 /**
  * Custom dropdown option shape.
  */

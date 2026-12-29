@@ -38,7 +38,6 @@ export interface CommonContextMenuProps {
 const MENU_OFFSET_X = 12;
 /**
  * Generic context menu with support for submenus, dividers, and viewport clamping.
- * All labels and icons are provided by the caller.
  */
 const CommonContextMenu: React.FC<CommonContextMenuProps> = ({ items, position, onItemClick, onClose, showDividers = false }) => {
   const menuRef = useRef<HTMLDivElement>(null);

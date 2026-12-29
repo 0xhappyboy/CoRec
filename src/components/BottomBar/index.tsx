@@ -1,15 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
-import { showToast, ToastType } from "../Toast";
 import SystemResourceMonitor from "./SystemResourceMonitor";
-import { Bell, BellDot, Clock, Settings, User } from "lucide-react";
+import { Settings } from "lucide-react";
 import systemUpdateCommands from "../../command/SystemUpdate";
 interface BottomBarProps {
   t: (key: string, params?: Record<string, any>) => string;
   onMenuClick: (view: string, subView?: string) => void;
   onCloseContentPanel: () => void;
 }
-type StatusDotState = "online" | "offline" | "checking";
-type SelectorTab = "chat" | "image" | "video" | "audio";
 const bottomBarStyles = `
   .bottom-bar {
     height: 30px;
@@ -152,7 +149,7 @@ if (typeof document !== "undefined") {
  */
 const SETTINGS_CATEGORIES: { id: string; subView: string; labelZh: string; labelEn: string }[] = [
   { id: "settings", subView: "universal", labelZh: "通用设置", labelEn: "General" },
-  { id: "settings", subView: "storage", labelZh: "存储", labelEn: "Storage" },
+  // { id: "settings", subView: "storage", labelZh: "存储", labelEn: "Storage" },
 ];
 const BottomBar: React.FC<BottomBarProps> = ({ t, onMenuClick, onCloseContentPanel }) => {
   const isZh = t("i18n") === "zh";
@@ -253,7 +250,7 @@ const BottomBar: React.FC<BottomBarProps> = ({ t, onMenuClick, onCloseContentPan
     }
     const measuredHeight = settingsPopupRef.current?.getBoundingClientRect().height;
     const popupHeight = measuredHeight && measuredHeight > 0 ? measuredHeight : 150;
-    let top = rect.top - popupHeight - gap + 80;
+    let top = rect.top - popupHeight - gap + 120;
     if (top < gap) {
       top = gap;
     }

@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
 import logo from "../../assets/logo.png";
-import { SearchIcon } from "../../icons";
 import { Theme, Language } from "../../types/types";
 import { showToast, ToastType } from "../Toast";
 import { windowsCommands } from "../../command/windows";
