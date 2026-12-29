@@ -8,6 +8,10 @@
 一款高效的屏幕录制工具，支持一键捕捉高清屏幕内容，并可同时录制麦克风音频、摄像头画面及系统声音。
 </h4>
 
+<p align="center">
+<a href="./README_zh-CN.md">简体中文</a> | <a href="./README.md">English</a>
+</p>
+
 ### Demo
 
 <table align="center" width="100%">
@@ -22,7 +26,3 @@
     </td>
   </tr>
 </table>
-
-<p align="center">
-<a href="./README_zh-CN.md">简体中文</a> | <a href="./README.md">English</a>
-</p>

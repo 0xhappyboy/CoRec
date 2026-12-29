@@ -8,6 +8,10 @@
 An efficient screen recording tool that captures high-definition screen content with a single click, and can simultaneously record microphone audio, webcam video, and system sound.
 </h4>
 
+<p align="center">
+<a href="./README_zh-CN.md">简体中文</a> | <a href="./README.md">English</a>
+</p>
+
 ### Demo
 
 <table align="center" width="100%">
@@ -22,7 +26,3 @@ An efficient screen recording tool that captures high-definition screen content 
     </td>
   </tr>
 </table>
-
-<p align="center">
-<a href="./README_zh-CN.md">简体中文</a> | <a href="./README.md">English</a>
-</p>
