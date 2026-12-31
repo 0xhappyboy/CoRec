@@ -13,7 +13,7 @@
 </p>
 
 <h4 align="center">
-An efficient screen recording tool that captures high-definition screen content with a single click, and can simultaneously record microphone audio, webcam video, and system sound.
+An efficient screen recording tool that captures high-definition screen content with a single click, and can simultaneously record microphone audio, webcam video, and system sound, Live streaming functionality will be supported in the future.
 </h4>
 
 <p align="center">
