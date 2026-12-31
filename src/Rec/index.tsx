@@ -20,7 +20,7 @@ export const Rec: React.FC<RecProps> = ({ t, sessionId, language = "zh", toggleP
   ];
   return (
     <div style={{ display: "flex", flex: 1, minHeight: 0, flexDirection: "column", background: "var(--bg-secondary)", overflow: "hidden" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "2px", padding: "6px 10px 0 10px", borderBottom: "1px solid var(--border-color)", flexShrink: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "2px", padding: "6px 10px 0 10px", paddingTop: "0px", borderBottom: "1px solid var(--border-color)", flexShrink: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "2px", flex: 1 }}>
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
@@ -30,7 +30,7 @@ export const Rec: React.FC<RecProps> = ({ t, sessionId, language = "zh", toggleP
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
                 style={{
-                  padding: "6px 14px",
+                  padding: "9px 14px",
                   fontSize: "12px",
                   fontWeight: isActive ? 600 : 400,
                   color: isActive ? "var(--text-primary)" : "var(--text-tertiary)",
@@ -46,35 +46,41 @@ export const Rec: React.FC<RecProps> = ({ t, sessionId, language = "zh", toggleP
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={() => setHistoryPanelOpen(true)}
-          title={isZh ? "历史记录" : "History"}
+        <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: "28px",
-            height: "28px",
-            padding: "0",
-            background: "transparent",
-            border: "none",
-            borderRadius: "5px",
-            cursor: "pointer",
-            color: "var(--text-secondary)",
-            transition: "all 0.15s",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = "var(--hover-bg)";
-            e.currentTarget.style.color = "var(--text-primary)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "transparent";
-            e.currentTarget.style.color = "var(--text-secondary)";
+            padding: "3px 0px",
           }}
         >
-          <History size={16} />
-        </button>
+          <button
+            type="button"
+            onClick={() => setHistoryPanelOpen(true)}
+            title={isZh ? "历史记录" : "History"}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "28px",
+              height: "28px",
+              padding: "0",
+              background: "transparent",
+              border: "none",
+              borderRadius: "5px",
+              cursor: "pointer",
+              color: "var(--text-secondary)",
+              transition: "all 0.15s",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = "var(--hover-bg)";
+              e.currentTarget.style.color = "var(--text-primary)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "transparent";
+              e.currentTarget.style.color = "var(--text-secondary)";
+            }}
+          >
+            <History size={16} />
+          </button>
+        </div>
       </div>
       {/* Content area with relative positioning for overlay panel */}
       <div style={{ display: "flex", flex: 1, minHeight: 0, flexDirection: "column", overflow: "hidden", position: "relative" }}>
