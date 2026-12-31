@@ -380,7 +380,7 @@ pub async fn cmd_start_screen_record(request: StartRecordRequest) -> Result<Reco
     #[cfg(target_os = "windows")]
     let backend = request.backend.unwrap_or_default();
     #[cfg(not(target_os = "windows"))]
-    let backend = crate::subsystem::cmd_record::types::CaptureBackend::Gdi;
+    let backend = crate::subsystem::record::types::CaptureBackend::Gdi;
     let config = RecordTaskConfig { task_id: request.task_id.clone(), source: request.source, screen_id: request.screen_id, window_id: request.window_id, region: request.region, fps, format, metadata, backend };
     let explicit_w = request.resolution_width.unwrap_or(0);
     let explicit_h = request.resolution_height.unwrap_or(0);
