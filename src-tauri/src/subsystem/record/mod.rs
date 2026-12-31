@@ -1,5 +1,4 @@
 pub mod audio;
-pub mod commands;
 pub mod events;
 pub mod export;
 pub mod screen;
@@ -12,7 +11,6 @@ pub mod wasapi_loopback;
 pub mod wgc_capture;
 
 pub use audio::*;
-pub use commands::*;
 pub use events::*;
 pub use export::*;
 pub use screen::*;

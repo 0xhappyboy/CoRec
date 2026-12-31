@@ -1,3 +1,5 @@
+use crate::subsystem::PREVIEW_JPEG_QUALITY;
+
 /// Map a canonical resolution label to concrete pixel dimensions.
 pub fn resolution_label_to_size(label: &str) -> Option<(u32, u32)> {
     match label {
@@ -13,7 +15,7 @@ pub fn encode_raw_frame(raw: &[u8], width: u32, height: u32, format: &str) -> Re
     let image = image::RgbaImage::from_raw(width, height, raw.to_vec()).ok_or_else(|| "raw frame has invalid dimensions".to_string())?;
     match format {
         "png" => crate::subsystem::encode_png_bytes(&image),
-        _ => crate::subsystem::encode_jpeg_bytes(&image, crate::subsystem::record::types::PREVIEW_JPEG_QUALITY),
+        _ => crate::subsystem::encode_jpeg_bytes(&image, PREVIEW_JPEG_QUALITY),
     }
 }
 /// Map an internal format tag to a file extension.
@@ -54,7 +56,7 @@ pub fn encode_captured_frame(image: image::RgbaImage, format: &str) -> Result<(V
             Ok((bytes, width, height, "png".into()))
         }
         _ => {
-            let bytes = encode_jpeg_bytes(&image, crate::subsystem::record::types::PREVIEW_JPEG_QUALITY)?;
+            let bytes = encode_jpeg_bytes(&image, PREVIEW_JPEG_QUALITY)?;
             Ok((bytes, width, height, "jpeg".into()))
         }
     }

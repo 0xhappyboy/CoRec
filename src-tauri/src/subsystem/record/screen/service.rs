@@ -1,5 +1,5 @@
 use crate::commons::FileUtils;
-use crate::subsystem::{encode_raw_frame, extension_for_format, get_screen_record_metadata_path, read_shared_status, record_state, CachedCaptureTarget, FrameQueue, QueuedFrame, RecordSource, RecordState, RecordStatus, RecordTaskConfig, ScreenRecordMetadata, AUDIO_PRODUCER_POLL_INTERVAL_MS, DEFAULT_FRAME_INTERVAL_MS, RECORD_PCM_BITS_PER_SAMPLE, RECORD_PCM_CHANNELS, RECORD_PCM_SAMPLE_RATE};
+use crate::subsystem::{encode_raw_frame, extension_for_format, get_cursor_position, get_screen_record_metadata_path, read_shared_status, record_state, CachedCaptureTarget, FrameQueue, QueuedFrame, RecordSource, RecordState, RecordStatus, RecordTaskConfig, ScreenRecordMetadata, AUDIO_PRODUCER_POLL_INTERVAL_MS, DEFAULT_FRAME_INTERVAL_MS, RECORD_PCM_BITS_PER_SAMPLE, RECORD_PCM_CHANNELS, RECORD_PCM_SAMPLE_RATE};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, VecDeque};
 use std::fs::OpenOptions;
@@ -146,7 +146,7 @@ fn capture_raw_cached(target: &CachedCaptureTarget) -> Result<(Vec<u8>, u32, u32
         }
         CachedCaptureTarget::Region { x, y, width, height } => record_capture_region_raw(*x, *y, *width, *height),
         CachedCaptureTarget::FollowMouse { width, height } => {
-            let (cursor_x, cursor_y) = crate::subsystem::record::service::get_cursor_position()?;
+            let (cursor_x, cursor_y) = get_cursor_position()?;
             let half_w = (*width as i64) / 2;
             let half_h = (*height as i64) / 2;
             let raw_x = cursor_x as i64 - half_w;
@@ -485,8 +485,10 @@ pub fn capture_thread_body(config: RecordTaskConfig, queue: Arc<FrameQueue>, sta
     }
     #[cfg(target_os = "windows")]
     {
-        if matches!(config.backend, crate::subsystem::record::types::CaptureBackend::Wgc) {
+        use crate::subsystem::CaptureBackend;
+        if matches!(config.backend, CaptureBackend::Wgc) {
             // Resolve the window / display id from the task config.
+            use crate::subsystem::pump_loop;
             let (window_id, display_index) = match config.source {
                 RecordSource::Window => (config.window_id.clone(), None),
                 RecordSource::Screen => (None, Some(0u32)),
@@ -499,10 +501,11 @@ pub fn capture_thread_body(config: RecordTaskConfig, queue: Arc<FrameQueue>, sta
                     return;
                 }
             };
-            crate::subsystem::record::wgc_capture::pump_loop(window_id, display_index, config.fps.max(1), queue, status, config.format.clone());
+            pump_loop(window_id, display_index, config.fps.max(1), queue, status, config.format.clone());
             return;
         }
     }
+    // Default: GDI / xcap path.
     capture_thread_body_gdi(config, queue, status);
 }
 /// The writer thread body.

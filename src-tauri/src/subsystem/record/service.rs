@@ -1,5 +1,5 @@
 use crate::commons::FileUtils;
-use crate::subsystem::{AudioRecordMetadata, emit_mouse_moved};
+use crate::subsystem::{AudioRecordHistoryItem, AudioRecordMetadata, emit_mouse_moved};
 use rodio::cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -860,7 +860,7 @@ pub fn find_audio_record_output(task_dir: &std::path::Path) -> Option<PathBuf> {
     None
 }
 /// Build an `AudioRecordHistoryItem` from an audio-record task directory.
-pub fn build_audio_record_history_item(task_dir: &std::path::Path) -> Option<crate::subsystem::record::types::AudioRecordHistoryItem> {
+pub fn build_audio_record_history_item(task_dir: &std::path::Path) -> Option<AudioRecordHistoryItem> {
     let task_id = task_dir.file_name()?.to_str()?.to_string();
     let metadata_path = task_dir.join("metadata.json");
     let metadata: Option<AudioRecordMetadata> = if FileUtils::path_exists(&metadata_path) { FileUtils::read_file_to_string(&metadata_path).ok().and_then(|content| serde_json::from_str::<AudioRecordMetadata>(&content).ok()) } else { None };
@@ -874,7 +874,7 @@ pub fn build_audio_record_history_item(task_dir: &std::path::Path) -> Option<cra
     let started_at_unix = metadata.as_ref().map(|m| m.started_at_unix).unwrap_or_else(|| FileUtils::get_modified_time(task_dir).ok().map(|secs| secs as u64).unwrap_or(0));
     let recorded_duration_ms = metadata.as_ref().map(|m| m.recorded_duration_ms).unwrap_or(0);
     let status = metadata.as_ref().map(|m| m.status).unwrap_or(crate::subsystem::RecordStatus::Idle);
-    Some(crate::subsystem::record::types::AudioRecordHistoryItem { task_id, task_dir: task_dir.to_string_lossy().to_string(), output_path: output_path.as_ref().map(|p| p.to_string_lossy().to_string()), metadata_path: if FileUtils::path_exists(&metadata_path) { Some(metadata_path.to_string_lossy().to_string()) } else { None }, pcm_path: if FileUtils::path_exists(&pcm_path) { Some(pcm_path.to_string_lossy().to_string()) } else { None }, record_audio, microphone_volume, system_volume, started_at_unix, recorded_duration_ms, status, output_exists: output_path.is_some(), output_size, waveform_path: if FileUtils::path_exists(&waveform_path) { Some(waveform_path.to_string_lossy().to_string()) } else { None } })
+    Some(AudioRecordHistoryItem { task_id, task_dir: task_dir.to_string_lossy().to_string(), output_path: output_path.as_ref().map(|p| p.to_string_lossy().to_string()), metadata_path: if FileUtils::path_exists(&metadata_path) { Some(metadata_path.to_string_lossy().to_string()) } else { None }, pcm_path: if FileUtils::path_exists(&pcm_path) { Some(pcm_path.to_string_lossy().to_string()) } else { None }, record_audio, microphone_volume, system_volume, started_at_unix, recorded_duration_ms, status, output_exists: output_path.is_some(), output_size, waveform_path: if FileUtils::path_exists(&waveform_path) { Some(waveform_path.to_string_lossy().to_string()) } else { None } })
 }
 pub fn emit_refresh_audio_record_history(app: &tauri::AppHandle, reason: Option<String>) {
     let _ = app.emit(AUDIO_RECORD_HISTORY_REFRESH_EVENT, reason);

@@ -471,7 +471,7 @@ pub struct StartRecordRequest {
     /// Optional capture backend selector. Windows-only; other platforms
     /// ignore it.
     #[serde(default)]
-    pub backend: Option<crate::subsystem::record::types::CaptureBackend>,
+    pub backend: Option<CaptureBackend>,
     pub metadata: Option<ScreenRecordTaskMetadata>,
 }
 /// Request payload accepted by `cmd_resume_screen_record`.
@@ -609,5 +609,5 @@ pub struct RecordTaskConfig {
     /// Full recording metadata (volumes, audio modes, etc.).
     pub metadata: ScreenRecordTaskMetadata,
     /// Optional capture backend selector.
-    pub backend: crate::subsystem::record::types::CaptureBackend,
+    pub backend: CaptureBackend,
 }

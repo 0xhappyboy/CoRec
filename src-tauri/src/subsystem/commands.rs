@@ -1,5 +1,5 @@
 use crate::commons::FileUtils;
-use crate::subsystem::{audio_pcm_capture_thread_body, audio_writer_thread_body, build_audio_record_history_item, capture_thread_body, get_audio_record_tmp_pcm_path, get_screen_record_tmp_frame_path, get_screen_record_tmp_pcm_path, lock_audio_state, lock_state, pcm_bytes_to_duration_ms, resolution_label_to_size, resolve_audio_task_id, standalone_audio_capture, update_audio_record_status, update_audio_recorded_duration, update_recorded_duration, update_recorded_status, write_audio_record_metadata, write_screen_record_metadata, writer_thread_body, AudioRecordStatusResponse, AudioRecordTask, PauseRecordRequest, RecordSource, RecordState, RecordStatus, RecordStatusResponse, RecordTask, RecordTaskConfig, ResumeRecordRequest, StandaloneAudioCaptureHandle, StartRecordRequest, StopRecordRequest};
+use crate::subsystem::{AudioRecordHistoryItem, AudioRecordStatusResponse, AudioRecordTask, CaptureBackend, PauseAudioRecordRequest, PauseRecordRequest, RecordSource, RecordState, RecordStatus, RecordStatusResponse, RecordTask, RecordTaskConfig, ResumeAudioRecordRequest, ResumeRecordRequest, ScreenRecordHistoryItem, StandaloneAudioCaptureHandle, StartAudioRecordRequest, StartRecordRequest, StopAudioRecordRequest, StopRecordRequest, audio_pcm_capture_thread_body, audio_writer_thread_body, build_audio_record_history_item, build_history_item, capture_screen_frame_raw_impl, capture_thread_body, capture_webcam_frame_raw_impl, capture_window_frame_raw_impl, clear_audio_record_material_for_session, clear_screen_record_material_for_session, emit_refresh_screen_record_history, enumerate_cameras_impl, enumerate_screens_impl, enumerate_windows_impl, export_audio_record_best_effort, export_screen_record_best_effort, find_screen_record_first_frame, get_audio_record_material_for_session, get_audio_record_tmp_pcm_path, get_screen_record_material_for_session, get_screen_record_root_dir, get_screen_record_tmp_frame_path, get_screen_record_tmp_pcm_path, lock_audio_state, lock_state, pack_captured_frame, pack_raw_frame, pcm_bytes_to_duration_ms, record_audio_record_material_for_session, record_screen_record_material_for_session, release_webcam_preview_session, resolution_label_to_size, resolve_audio_task_id, standalone_audio_capture, update_audio_record_status, update_audio_recorded_duration, update_recorded_duration, update_recorded_status, write_audio_record_metadata, write_screen_record_metadata, writer_thread_body};
 use rodio::cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -11,7 +11,7 @@ use xcap::{Monitor, Window};
 /// return every screen / monitor available on the system.
 #[command]
 pub async fn cmd_get_screens() -> Result<Vec<crate::subsystem::ScreenInfo>, String> {
-    tauri::async_runtime::spawn_blocking(crate::subsystem::record::service::enumerate_screens_impl).await.map_err(|e| format!("join error: {}", e))?
+    tauri::async_runtime::spawn_blocking(enumerate_screens_impl).await.map_err(|e| format!("join error: {}", e))?
 }
 /// grab a single frame from the given screen.
 #[command]
@@ -19,12 +19,12 @@ pub async fn cmd_capture_screen_frame(screen_id: String, format: Option<String>,
     let fmt = format.unwrap_or_else(|| "jpeg".into());
     let _ = max_width;
     let (data, width, height, actual_format) = tauri::async_runtime::spawn_blocking(move || crate::subsystem::capture_screen_frame_impl(&screen_id, &fmt, 0)).await.map_err(|e| format!("join error: {}", e))??;
-    crate::subsystem::record::service::pack_captured_frame(width, height, actual_format, data)
+    pack_captured_frame(width, height, actual_format, data)
 }
 /// return every capturable window available on the system.
 #[command]
 pub async fn cmd_get_windows() -> Result<Vec<crate::subsystem::WindowInfo>, String> {
-    tauri::async_runtime::spawn_blocking(crate::subsystem::record::service::enumerate_windows_impl).await.map_err(|e| format!("join error: {}", e))?
+    tauri::async_runtime::spawn_blocking(enumerate_windows_impl).await.map_err(|e| format!("join error: {}", e))?
 }
 /// grab a single frame from the given window.
 #[command]
@@ -32,19 +32,19 @@ pub async fn cmd_capture_window_frame(window_id: String, format: Option<String>,
     let fmt = format.unwrap_or_else(|| "jpeg".into());
     let _ = max_width;
     let (data, width, height, actual_format) = tauri::async_runtime::spawn_blocking(move || crate::subsystem::capture_window_frame_impl(&window_id, &fmt, 0)).await.map_err(|e| format!("join error: {}", e))??;
-    crate::subsystem::record::service::pack_captured_frame(width, height, actual_format, data)
+    pack_captured_frame(width, height, actual_format, data)
 }
 /// grab a single raw RGBA frame from the given screen.
 #[command]
 pub async fn cmd_capture_screen_frame_raw(screen_id: String) -> Result<tauri::ipc::Response, String> {
-    let (data, width, height) = tauri::async_runtime::spawn_blocking(move || crate::subsystem::record::service::capture_screen_frame_raw_impl(&screen_id)).await.map_err(|e| format!("join error: {}", e))??;
-    crate::subsystem::record::service::pack_raw_frame(width, height, data)
+    let (data, width, height) = tauri::async_runtime::spawn_blocking(move || capture_screen_frame_raw_impl(&screen_id)).await.map_err(|e| format!("join error: {}", e))??;
+    pack_raw_frame(width, height, data)
 }
 /// grab a single raw RGBA frame from the given window.
 #[command]
 pub async fn cmd_capture_window_frame_raw(window_id: String) -> Result<tauri::ipc::Response, String> {
-    let (data, width, height) = tauri::async_runtime::spawn_blocking(move || crate::subsystem::record::service::capture_window_frame_raw_impl(&window_id)).await.map_err(|e| format!("join error: {}", e))??;
-    crate::subsystem::record::service::pack_raw_frame(width, height, data)
+    let (data, width, height) = tauri::async_runtime::spawn_blocking(move || capture_window_frame_raw_impl(&window_id)).await.map_err(|e| format!("join error: {}", e))??;
+    pack_raw_frame(width, height, data)
 }
 /// Return the current microphone input level.
 #[command]
@@ -80,7 +80,9 @@ pub async fn cmd_capture_screen_rect_raw(x: i32, y: i32, width: u32, height: u32
 pub async fn cmd_wgc_is_available() -> Result<bool, String> {
     #[cfg(target_os = "windows")]
     {
-        let available = tauri::async_runtime::spawn_blocking(crate::subsystem::record::wgc_capture::is_available).await.map_err(|e| format!("join error: {}", e))?;
+        use crate::subsystem::is_available;
+
+        let available = tauri::async_runtime::spawn_blocking(is_available).await.map_err(|e| format!("join error: {}", e))?;
         Ok(available)
     }
     #[cfg(not(target_os = "windows"))]
@@ -94,7 +96,9 @@ pub async fn cmd_wgc_get_windows() -> Result<Vec<crate::subsystem::WindowInfo>, 
     #[cfg(target_os = "windows")]
     {
         let result = tauri::async_runtime::spawn_blocking(|| {
-            let raw = crate::subsystem::record::wgc_capture::enumerate_windows()?;
+            use crate::subsystem::enumerate_windows;
+
+            let raw = enumerate_windows()?;
             let mut out: Vec<crate::subsystem::WindowInfo> = Vec::with_capacity(raw.len());
             for w in raw {
                 out.push(crate::subsystem::WindowInfo { id: w.id, title: w.title, app_name: w.app_name, width: w.width, height: w.height, x: w.x, y: w.y, is_minimized: w.is_minimized });
@@ -115,8 +119,10 @@ pub async fn cmd_wgc_get_windows() -> Result<Vec<crate::subsystem::WindowInfo>, 
 pub async fn cmd_wgc_capture_window_frame_raw(window_id: String) -> Result<tauri::ipc::Response, String> {
     #[cfg(target_os = "windows")]
     {
-        let (data, width, height) = tauri::async_runtime::spawn_blocking(move || crate::subsystem::record::wgc_capture::capture_single_raw(&window_id)).await.map_err(|e| format!("join error: {}", e))??;
-        crate::subsystem::record::service::pack_raw_frame(width, height, data)
+        use crate::subsystem::capture_single_raw;
+
+        let (data, width, height) = tauri::async_runtime::spawn_blocking(move || capture_single_raw(&window_id)).await.map_err(|e| format!("join error: {}", e))??;
+        pack_raw_frame(width, height, data)
     }
     #[cfg(not(target_os = "windows"))]
     {
@@ -126,19 +132,19 @@ pub async fn cmd_wgc_capture_window_frame_raw(window_id: String) -> Result<tauri
 }
 /// Enumerate every persisted screen-record task directory and return its history entry.
 #[command]
-pub async fn cmd_list_screen_records() -> Result<Vec<crate::subsystem::ScreenRecordHistoryItem>, String> {
-    let root = crate::subsystem::get_screen_record_root_dir();
+pub async fn cmd_list_screen_records() -> Result<Vec<ScreenRecordHistoryItem>, String> {
+    let root = get_screen_record_root_dir();
     if !FileUtils::path_exists(&root) {
         return Ok(Vec::new());
     }
     let entries = FileUtils::read_dir_entries(&root).map_err(|e| format!("failed to read screen-record root: {:?}", e))?;
-    let mut items: Vec<crate::subsystem::ScreenRecordHistoryItem> = Vec::new();
+    let mut items: Vec<ScreenRecordHistoryItem> = Vec::new();
     for entry in entries {
         let path = entry.path();
         if !path.is_dir() {
             continue;
         }
-        if let Some(item) = crate::subsystem::record::service::build_history_item(&path) {
+        if let Some(item) = build_history_item(&path) {
             items.push(item);
         }
     }
@@ -152,7 +158,7 @@ pub async fn cmd_delete_screen_record(task_id: String) -> Result<(), String> {
         return Err("task_id must not be empty".to_string());
     }
     {
-        let state = crate::subsystem::record::lock_state();
+        let state = lock_state();
         if state.tasks.contains_key(&task_id) {
             return Err(format!("cannot delete an active recording task: {}", task_id));
         }
@@ -171,7 +177,7 @@ pub async fn cmd_get_screen_record_preview_frame(task_id: String) -> Result<Stri
     if !FileUtils::path_exists(&frames_dir) {
         return Err(format!("frames directory not found for task: {}", task_id));
     }
-    match crate::subsystem::record::service::find_screen_record_first_frame(&frames_dir) {
+    match find_screen_record_first_frame(&frames_dir) {
         Some(path) => Ok(path.to_string_lossy().to_string()),
         None => Err(format!("no captured frame found for task: {}", task_id)),
     }
@@ -179,36 +185,35 @@ pub async fn cmd_get_screen_record_preview_frame(task_id: String) -> Result<Stri
 /// Return every webcam the backend can enumerate.
 #[command]
 pub async fn cmd_enumerate_cameras() -> Result<Vec<crate::subsystem::CameraInfo>, String> {
-    tauri::async_runtime::spawn_blocking(crate::subsystem::record::service::enumerate_cameras_impl).await.map_err(|e| format!("join error: {}", e))?
+    tauri::async_runtime::spawn_blocking(enumerate_cameras_impl).await.map_err(|e| format!("join error: {}", e))?
 }
 /// Grab a single raw RGBA frame from the given webcam.
 #[command]
 pub async fn cmd_capture_webcam_frame_raw(camera_id: String) -> Result<tauri::ipc::Response, String> {
-    let (data, width, height) = tauri::async_runtime::spawn_blocking(move || crate::subsystem::record::service::capture_webcam_frame_raw_impl(&camera_id)).await.map_err(|e| format!("join error: {}", e))??;
-    crate::subsystem::record::service::pack_raw_frame(width, height, data)
+    let (data, width, height) = tauri::async_runtime::spawn_blocking(move || capture_webcam_frame_raw_impl(&camera_id)).await.map_err(|e| format!("join error: {}", e))??;
+    pack_raw_frame(width, height, data)
 }
 /// Stop and release the persistent webcam preview session for the given camera id.
 #[command]
 pub async fn cmd_release_webcam_preview(camera_id: String) -> Result<(), String> {
-    crate::subsystem::record::service::release_webcam_preview_session(&camera_id);
+    release_webcam_preview_session(&camera_id);
     Ok(())
 }
 /// Returns the material id registered for the given screen-record task in the given session.
 #[command]
 pub async fn cmd_get_screen_record_material_for_session(task_id: String, session_id: String) -> Result<Option<String>, String> {
-    crate::subsystem::record::service::get_screen_record_material_for_session(&task_id, &session_id)
+    get_screen_record_material_for_session(&task_id, &session_id)
 }
 /// Records the material id bound to `session_id` for the given screen-record task.
 #[command]
 pub async fn cmd_record_screen_record_material_for_session(task_id: String, session_id: String, material_id: String) -> Result<(), String> {
-    crate::subsystem::record::service::record_screen_record_material_for_session(&task_id, &session_id, &material_id)
+    record_screen_record_material_for_session(&task_id, &session_id, &material_id)
 }
 /// Clears the material id bound to `session_id` for the given screen-record task.
 #[command]
 pub async fn cmd_clear_screen_record_material_for_session(task_id: String, session_id: String) -> Result<(), String> {
-    crate::subsystem::record::service::clear_screen_record_material_for_session(&task_id, &session_id)
+    clear_screen_record_material_for_session(&task_id, &session_id)
 }
-//
 /// Target sample rate for the preview PCM stream (must match the audio-record frontend `SCREEN_RECORD_PREVIEW_PCM_SAMPLE_RATE`).
 pub const SCREEN_RECORD_PREVIEW_PCM_SAMPLE_RATE: u32 = 16_000;
 /// Native sample rate of `mic_pcm_buf()` / `system_pcm_buf()`.
@@ -351,17 +356,17 @@ pub async fn cmd_screen_record_stop_audio_capture() -> Result<(), String> {
 /// Returns the material id registered for the given audio-record task in the given session.
 #[command]
 pub async fn cmd_get_audio_record_material_for_session(task_id: String, session_id: String) -> Result<Option<String>, String> {
-    crate::subsystem::record::service::get_audio_record_material_for_session(&task_id, &session_id)
+    get_audio_record_material_for_session(&task_id, &session_id)
 }
 /// Records the material id bound to `session_id` for the given audio-record task.
 #[command]
 pub async fn cmd_record_audio_record_material_for_session(task_id: String, session_id: String, material_id: String) -> Result<(), String> {
-    crate::subsystem::record::service::record_audio_record_material_for_session(&task_id, &session_id, &material_id)
+    record_audio_record_material_for_session(&task_id, &session_id, &material_id)
 }
 /// Clears the material id bound to `session_id` for the given audio-record task.
 #[command]
 pub async fn cmd_clear_audio_record_material_for_session(task_id: String, session_id: String) -> Result<(), String> {
-    crate::subsystem::record::service::clear_audio_record_material_for_session(&task_id, &session_id)
+    clear_audio_record_material_for_session(&task_id, &session_id)
 }
 /// Start a new recording task.
 #[command]
@@ -375,7 +380,7 @@ pub async fn cmd_start_screen_record(request: StartRecordRequest) -> Result<Reco
     #[cfg(target_os = "windows")]
     let backend = request.backend.unwrap_or_default();
     #[cfg(not(target_os = "windows"))]
-    let backend = crate::subsystem::record::types::CaptureBackend::Gdi;
+    let backend = crate::subsystem::cmd_record::types::CaptureBackend::Gdi;
     let config = RecordTaskConfig { task_id: request.task_id.clone(), source: request.source, screen_id: request.screen_id, window_id: request.window_id, region: request.region, fps, format, metadata, backend };
     let explicit_w = request.resolution_width.unwrap_or(0);
     let explicit_h = request.resolution_height.unwrap_or(0);
@@ -532,8 +537,8 @@ pub async fn cmd_stop_screen_record(app: tauri::AppHandle, request: Option<StopR
             // drain queues and stop all capture threads.
             task.begin_shutdown();
             task.finish_shutdown();
-            crate::subsystem::record::export::export_screen_record_best_effort(&task_id_for_export);
-            crate::subsystem::emit_refresh_screen_record_history(&app_for_finalize, None);
+            export_screen_record_best_effort(&task_id_for_export);
+            emit_refresh_screen_record_history(&app_for_finalize, None);
         })
         .map_err(|e| format!("failed to spawn finalize thread: {}", e))?;
     Ok(RecordStatusResponse { status: RecordStatus::Idle, task_id: Some(task_id), buffered_frames: 0, written_frames: written, dropped_frames: dropped, buffered_audio_packets: 0, written_audio_packets: audio_written, written_audio_bytes: audio_bytes, frames_dir: Some(frames_dir), pcm_path: Some(pcm_path), fps })
@@ -559,7 +564,7 @@ pub async fn cmd_get_screen_record_status(request: Option<StopRecordRequest>) ->
 }
 /// Start a new audio-only recording task.
 #[command]
-pub async fn cmd_start_audio_record(request: crate::subsystem::record::types::StartAudioRecordRequest) -> Result<AudioRecordStatusResponse, String> {
+pub async fn cmd_start_audio_record(request: StartAudioRecordRequest) -> Result<AudioRecordStatusResponse, String> {
     // Build a RecordTaskConfig that the shared PCM capture thread body can
     // consume. The video-specific fields are placeholders that the audio
     // path never reads.
@@ -585,7 +590,7 @@ pub async fn cmd_start_audio_record(request: crate::subsystem::record::types::St
             ffmpegx::OutputFormatTypeEnum::Jpg => "jpg".to_string(),
         },
         metadata,
-        backend: crate::subsystem::record::types::CaptureBackend::Gdi,
+        backend: CaptureBackend::Gdi,
     };
     {
         let pcm_path = get_audio_record_tmp_pcm_path(&config.task_id);
@@ -635,7 +640,7 @@ pub async fn cmd_start_audio_record(request: crate::subsystem::record::types::St
 }
 /// Pause the current audio recording task.
 #[command]
-pub async fn cmd_pause_audio_record(request: Option<crate::subsystem::record::types::PauseAudioRecordRequest>) -> Result<AudioRecordStatusResponse, String> {
+pub async fn cmd_pause_audio_record(request: Option<PauseAudioRecordRequest>) -> Result<AudioRecordStatusResponse, String> {
     let mut state = lock_audio_state();
     let requested = request.unwrap_or_default();
     let task_id = resolve_audio_task_id(&state, &requested.task_id)?;
@@ -650,7 +655,7 @@ pub async fn cmd_pause_audio_record(request: Option<crate::subsystem::record::ty
 }
 /// Resume the current audio recording task.
 #[command]
-pub async fn cmd_resume_audio_record(request: Option<crate::subsystem::record::types::ResumeAudioRecordRequest>) -> Result<AudioRecordStatusResponse, String> {
+pub async fn cmd_resume_audio_record(request: Option<ResumeAudioRecordRequest>) -> Result<AudioRecordStatusResponse, String> {
     let mut state = lock_audio_state();
     let requested = request.unwrap_or_default();
     let task_id = resolve_audio_task_id(&state, &requested.task_id)?;
@@ -671,7 +676,7 @@ pub async fn cmd_resume_audio_record(request: Option<crate::subsystem::record::t
 }
 /// Stop and tear down the current audio recording task.
 #[command]
-pub async fn cmd_stop_audio_record(app: tauri::AppHandle, request: Option<crate::subsystem::record::types::StopAudioRecordRequest>) -> Result<AudioRecordStatusResponse, String> {
+pub async fn cmd_stop_audio_record(app: tauri::AppHandle, request: Option<StopAudioRecordRequest>) -> Result<AudioRecordStatusResponse, String> {
     let requested = request.unwrap_or_default();
     let task = {
         let mut state = lock_audio_state();
@@ -699,7 +704,7 @@ pub async fn cmd_stop_audio_record(app: tauri::AppHandle, request: Option<crate:
             // Drain the queue and stop the producer thread.
             task.begin_shutdown();
             task.finish_shutdown();
-            crate::subsystem::record::export::export_audio_record_best_effort(&task_id_for_export);
+            export_audio_record_best_effort(&task_id_for_export);
             crate::subsystem::emit_refresh_audio_record_history(&app_for_finalize, None);
         })
         .map_err(|e| format!("failed to spawn audio finalize thread: {}", e))?;
@@ -707,7 +712,7 @@ pub async fn cmd_stop_audio_record(app: tauri::AppHandle, request: Option<crate:
 }
 /// Query the current audio recording task's status.
 #[command]
-pub async fn cmd_get_audio_record_status(request: Option<crate::subsystem::record::types::StopAudioRecordRequest>) -> Result<AudioRecordStatusResponse, String> {
+pub async fn cmd_get_audio_record_status(request: Option<StopAudioRecordRequest>) -> Result<AudioRecordStatusResponse, String> {
     let state = lock_audio_state();
     let requested = request.unwrap_or_default();
     let task = if let Some(id) = requested.task_id.as_deref() {
@@ -725,13 +730,13 @@ pub async fn cmd_get_audio_record_status(request: Option<crate::subsystem::recor
     }
 }
 #[command]
-pub async fn cmd_list_audio_records() -> Result<Vec<crate::subsystem::record::types::AudioRecordHistoryItem>, String> {
+pub async fn cmd_list_audio_records() -> Result<Vec<AudioRecordHistoryItem>, String> {
     let root = crate::subsystem::get_audio_record_root_dir();
     if !FileUtils::path_exists(&root) {
         return Ok(Vec::new());
     }
     let entries = FileUtils::read_dir_entries(&root).map_err(|e| format!("failed to read audio-record root: {:?}", e))?;
-    let mut items: Vec<crate::subsystem::record::types::AudioRecordHistoryItem> = Vec::new();
+    let mut items: Vec<AudioRecordHistoryItem> = Vec::new();
     for entry in entries {
         let path = entry.path();
         if !path.is_dir() {
